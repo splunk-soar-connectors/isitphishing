@@ -544,7 +544,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.28.1,<1" },
-    { name = "splunk-soar-sdk", specifier = "==6.1.2" },
+    { name = "splunk-soar-sdk", specifier = "==6.1.5" },
 ]
 
 [package.metadata.requires-dev]
@@ -1158,7 +1158,7 @@ wheels = [
 
 [[package]]
 name = "splunk-soar-sdk"
-version = "6.1.2"
+version = "6.1.5"
 source = { registry = "https://pypi.python.org/simple" }
 dependencies = [
     { name = "authlib", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux')" },
@@ -1184,9 +1184,9 @@ dependencies = [
     { name = "tqdm", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux')" },
     { name = "typer", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux')" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/33/a8/e73e8ab6cd74b88b5941a68c401f4dacc15cc27a02a8a63c17520cc3f32c/splunk_soar_sdk-6.1.2.tar.gz", hash = "sha256:c42cc04f402222bff6c16a3405d5fb2757ca2243714e597c88a1bb7f8897aad8", size = 984848 }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/a1/8a54c2d6f57fd53876c065c5b13b095d57fa3ed3ada1c59621e7f8c31cda/splunk_soar_sdk-6.1.5.tar.gz", hash = "sha256:63f05c813d288d925115aa59133cee70707074a20a1ce8a85c0ee32703b2d6ae", size = 985718 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/0d/ffa8940eca5567c7abef76f861e5f72ddbb5c0778e7f19a05e320f5305a4/splunk_soar_sdk-6.1.2-py3-none-any.whl", hash = "sha256:316acdd3d0d159e25aec92cc111ff41ab38793193ad6963f87b15f7ac128b879", size = 226648 },
+    { url = "https://files.pythonhosted.org/packages/54/fa/0f774efb639fe7288991e27f101c303f2e77a0127d7b8c18e7d9de5fe2b2/splunk_soar_sdk-6.1.5-py3-none-any.whl", hash = "sha256:d42a45992b1f701cfbd65776454451750e047a06d089b7eb65507cbff6a6bcee", size = 226823 },
 ]
 
 [[package]]

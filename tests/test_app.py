@@ -13,23 +13,24 @@ from src.app import Asset, UrlReputationParams, app, check_reputation
 
 @pytest.fixture
 def asset():
-    return Asset(customer_name="test-account", customer_license="fixture-only")
+    return Asset(customer_name=" test-account ", customer_license="f+ix/secret")
 
 
 @pytest.mark.parametrize(
-    ("original_url", "sent_url", "response"),
+    ("original_url", "sent_url", "response", "content_type"),
     [
-        ("example.com", "http://example.com", " Unknown\n"),
-        ("https://example.com/a", "https://example.com/a", "PHISHING"),
+        ("example.com", "http://example.com", " Unknown\n", "text/plain; charset=UTF-8"),
+        ("https://example.com/a", "https://example.com/a", "PHISHING", "text/x-verdict"),
     ],
 )
-def test_url_reputation_playbook_result(asset, original_url, sent_url, response):
-    with patch("src.app.httpx.post", return_value=httpx.Response(200, text=response)) as post:
+def test_url_reputation_playbook_result(asset, original_url, sent_url, response, content_type):
+    vendor_response = httpx.Response(200, headers={"Content-Type": content_type}, text=response)
+    with patch("src.app.httpx.post", return_value=vendor_response) as post:
         assert app.get_actions()["url_reputation"](UrlReputationParams(url=original_url), soar=AppClient(), asset=asset)
 
     post.assert_called_once_with(
         "https://ws.isitphishing.org/check",
-        data={"url": sent_url, "version": "2", "force": "true", "name": "test-account", "license": "fixture-only"},
+        data={"url": sent_url, "version": "2", "force": "true", "name": "test-account", "license": "f+ix/secret"},
         timeout=30,
     )
     result = app.actions_manager.get_results()[-1]
@@ -55,7 +56,8 @@ def test_failed_verdict_preserves_playbook_parameter(asset, verdict):
     [
         (httpx.Response(403, text="Forbidden"), "Status Code: 403"),
         (httpx.Response(200, html="<html>Proxy error</html>"), "Expected a plain-text verdict"),
-        (httpx.Response(200, text="Invalid license fixture-only"), r"Invalid license \[redacted\]"),
+        (httpx.Response(200, html="UNKNOWN"), "Expected a plain-text verdict"),
+        (httpx.Response(200, json={"result": "UNKNOWN"}), "Expected a plain-text verdict"),
     ],
 )
 def test_vendor_errors(asset, response, message):
@@ -68,8 +70,30 @@ def test_vendor_errors(asset, response, message):
 
 def test_connectivity_runs_vendor_check(asset):
     with (
-        patch("src.app.httpx.post", return_value=httpx.Response(200, text="UNKNOWN")) as post,
+        patch("src.app.httpx.post", return_value=httpx.Response(200, headers={"Content-Type": "text/x-verdict"}, text="UNKNOWN")) as post,
         patch.object(type(app), "asset", new_callable=PropertyMock, return_value=asset),
     ):
         assert app.get_actions()["test_connectivity"]()
     assert post.call_args.kwargs["data"]["url"] == "https://www.phantomcyber.com"
+
+
+@pytest.mark.parametrize("action", ["test_connectivity", "url_reputation"])
+@pytest.mark.parametrize(
+    ("reply", "expected_message"),
+    [
+        ({"return_value": httpx.Response(200, text="Invalid license f+ix/secret")}, "isitPhishing did not return a valid reputation verdict"),
+        ({"return_value": httpx.Response(200, text="license=f%2Bix%2Fsecret")}, "isitPhishing did not return a valid reputation verdict"),
+        ({"side_effect": httpx.ConnectError("proxy error f%2Bix%2Fsecret")}, "Error Connecting to server. Details: ConnectError"),
+    ],
+)
+def test_failure_messages_exclude_raw_diagnostics(asset, action, reply, expected_message):
+    with patch("src.app.httpx.post", **reply), patch.object(type(app), "asset", new_callable=PropertyMock, return_value=asset):
+        handler = app.get_actions()[action]
+        if action == "url_reputation":
+            assert not handler(UrlReputationParams(url="example.com"), soar=AppClient(), asset=asset)
+        else:
+            assert not handler()
+
+    result = app.actions_manager.get_results()[-1]
+    prefix = "Action failure in test connectivity: " if action == "test_connectivity" else ""
+    assert result.get_message() == prefix + expected_message
