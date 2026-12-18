@@ -50,7 +50,7 @@ def test_failed_verdict_preserves_playbook_parameter(asset, verdict):
 
     result = app.actions_manager.get_results()[-1]
     assert result.get_param() == {"url": "example.com"}
-    assert result.get_message() == f"isitPhishing did not return a valid reputation verdict: {verdict}"
+    assert result.get_message() == f"Action failure in url reputation: isitPhishing did not return a valid reputation verdict: {verdict}"
     assert result.get_data() == []
 
 
@@ -98,5 +98,4 @@ def test_failure_messages_exclude_raw_diagnostics(asset, action, reply, expected
             assert not handler()
 
     result = app.actions_manager.get_results()[-1]
-    prefix = "Action failure in test connectivity: " if action == "test_connectivity" else ""
-    assert result.get_message() == prefix + expected_message
+    assert result.get_message() == f"Action failure in {action.replace('_', ' ')}: {expected_message}"
