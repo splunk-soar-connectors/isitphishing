@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.0.12 <br>
 Product Vendor: isitPhishing <br>
 Product Name: isitPhishing <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app implements investigative actions on the isitPhishing service
 
@@ -19,15 +19,17 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 ### Supported Actions
 
-[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration <br>
+[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration. <br>
 [url reputation](#action-url-reputation) - Query for URL reputation
 
 ## action: 'test connectivity'
 
-Validate the asset configuration for connectivity using supplied configuration
+Validate the asset configuration for connectivity using supplied configuration.
 
 Type: **test** <br>
 Read only: **True**
+
+Basic test for app.
 
 #### Action Parameters
 
@@ -35,7 +37,12 @@ No parameters are required for this action
 
 #### Action Output
 
-No Output
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'url reputation'
 
@@ -54,11 +61,11 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.data.\*.reputation | string | | PHISHING SPAM UNKNOWN TIMEOUT NOT_EXPLORED REVOKED TOO_MANY_REQUESTS ERROR (Invalid url) |
-action_result.status | string | | success failed |
-action_result.message | string | | Reputation: PHISHING Reputation: ERROR (Invalid url) |
-action_result.summary.reputation | string | | PHISHING SPAM UNKNOWN TIMEOUT NOT_EXPLORED REVOKED TOO_MANY_REQUESTS ERROR (Invalid url) |
-action_result.parameter.url | string | `url` `domain` | http://www.thisisaphishingurl.com/ www.google.com |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.url | string | `url` `domain` | |
+action_result.data.\*.reputation | string | | PHISHING SPAM UNKNOWN REVOKED |
+action_result.summary.reputation | string | | PHISHING SPAM UNKNOWN REVOKED |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
