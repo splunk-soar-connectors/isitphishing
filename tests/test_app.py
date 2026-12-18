@@ -8,7 +8,10 @@ import pytest
 from soar_sdk.app_client import AppClient
 from soar_sdk.exceptions import ActionFailure
 
-from src.app import Asset, UrlReputationParams, app, check_reputation
+from src.actions.url_reputation import UrlReputationParams
+from src.app import app
+from src.asset import Asset
+from src.client import check_reputation
 
 
 @pytest.fixture
@@ -25,7 +28,7 @@ def asset():
 )
 def test_url_reputation_playbook_result(asset, original_url, sent_url, response, content_type):
     vendor_response = httpx.Response(200, headers={"Content-Type": content_type}, text=response)
-    with patch("src.app.httpx.post", return_value=vendor_response) as post:
+    with patch("src.client.httpx.post", return_value=vendor_response) as post:
         assert app.get_actions()["url_reputation"](UrlReputationParams(url=original_url), soar=AppClient(), asset=asset)
 
     post.assert_called_once_with(
@@ -42,7 +45,7 @@ def test_url_reputation_playbook_result(asset, original_url, sent_url, response,
 
 @pytest.mark.parametrize("verdict", ["TIMEOUT", "NOT_EXPLORED", "TOO_MANY_REQUESTS", "ERROR (Invalid url)"])
 def test_failed_verdict_preserves_playbook_parameter(asset, verdict):
-    with patch("src.app.httpx.post", return_value=httpx.Response(200, text=verdict)):
+    with patch("src.client.httpx.post", return_value=httpx.Response(200, text=verdict)):
         assert not app.get_actions()["url_reputation"](UrlReputationParams(url="example.com"), soar=AppClient(), asset=asset)
 
     result = app.actions_manager.get_results()[-1]
@@ -62,7 +65,7 @@ def test_failed_verdict_preserves_playbook_parameter(asset, verdict):
 )
 def test_vendor_errors(asset, response, message):
     with (
-        patch("src.app.httpx.post", return_value=response),
+        patch("src.client.httpx.post", return_value=response),
         pytest.raises(ActionFailure, match=message),
     ):
         check_reputation(asset, "https://example.com")
@@ -70,7 +73,7 @@ def test_vendor_errors(asset, response, message):
 
 def test_connectivity_runs_vendor_check(asset):
     with (
-        patch("src.app.httpx.post", return_value=httpx.Response(200, headers={"Content-Type": "text/x-verdict"}, text="UNKNOWN")) as post,
+        patch("src.client.httpx.post", return_value=httpx.Response(200, headers={"Content-Type": "text/x-verdict"}, text="UNKNOWN")) as post,
         patch.object(type(app), "asset", new_callable=PropertyMock, return_value=asset),
     ):
         assert app.get_actions()["test_connectivity"]()
@@ -87,7 +90,7 @@ def test_connectivity_runs_vendor_check(asset):
     ],
 )
 def test_failure_messages_exclude_raw_diagnostics(asset, action, reply, expected_message):
-    with patch("src.app.httpx.post", **reply), patch.object(type(app), "asset", new_callable=PropertyMock, return_value=asset):
+    with patch("src.client.httpx.post", **reply), patch.object(type(app), "asset", new_callable=PropertyMock, return_value=asset):
         handler = app.get_actions()[action]
         if action == "url_reputation":
             assert not handler(UrlReputationParams(url="example.com"), soar=AppClient(), asset=asset)
