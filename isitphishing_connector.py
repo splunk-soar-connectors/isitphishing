@@ -46,7 +46,12 @@ class IsitphishingConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -76,14 +81,21 @@ class IsitphishingConnector(BaseConnector):
         try:
             resp_text = r.text
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_text)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -130,12 +142,24 @@ class IsitphishingConnector(BaseConnector):
         # Create a URL to connect to
         url = self._base_url + endpoint
 
-        data.update({"version": 2, "force": "true", "name": config["customer_name"], "license": config["customer_license"]})
+        data.update(
+            {
+                "version": 2,
+                "force": "true",
+                "name": config["customer_name"],
+                "license": config["customer_license"],
+            }
+        )
 
         try:
             r = request_func(url, data=data, timeout=DEFAULT_REQUEST_TIMEOUT)
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_text)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_text,
+            )
 
         return self._process_response(r, action_result)
 
