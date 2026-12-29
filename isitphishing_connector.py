@@ -23,7 +23,6 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-
 VALID_REPUTATIONS = frozenset({"PHISHING", "SPAM", "UNKNOWN", "REVOKED"})
 DEFAULT_REQUEST_TIMEOUT = 30
 
