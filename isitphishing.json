@@ -14,9 +14,9 @@
     "utctime_updated": "2026-07-20T18:31:24.952671Z",
     "package_name": "phantom_isitphishing",
     "main_module": "isitphishing_connector.py",
-    "min_phantom_version": "5.1.0",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "Cloud, tested on  June 16, 2021"
@@ -145,9 +145,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }

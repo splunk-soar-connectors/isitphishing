@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.0.12 <br>
 Product Vendor: isitPhishing <br>
 Product Name: isitPhishing <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app implements investigative actions on the isitPhishing service
 
